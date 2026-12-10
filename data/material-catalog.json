@@ -1,0 +1,93 @@
+{
+  "as_of": "2026-11-16",
+  "disclaimer": "Indicative online-listed prices checked 16 Nov 2026. Not live quotations. Verify actual specifications, stock, delivery, taxes and local Cikarang suppliers before purchase.",
+  "frames": [
+    {
+      "id": "aac",
+      "name": "AAC lightweight blocks 60 × 20 × 10 cm",
+      "unit": "piece",
+      "step_m": 0.6,
+      "layer_height_m": 0.2,
+      "description": "Approximate block course around perimeter; no adhesive, foundation or reinforcement included. Unit prices converted from m³ listings assuming 83 blocks/m³.",
+      "quotes": [
+        {
+          "source": "MATERIALKU — Leibel",
+          "price": 7289.16,
+          "listed": "Rp605,000/m³; ≈83 blocks/m³",
+          "date": "2026-11-16",
+          "url": "https://www.materialku.com/produk/bata-ringan-leibel-60x20x10"
+        },
+        {
+          "source": "MATERIALKU — Blesscon",
+          "price": 9036.14,
+          "listed": "Rp750,000/m³; ≈83 blocks/m³",
+          "date": "2026-11-16",
+          "url": "https://www.materialku.com/kategori/bata-hebel-batako"
+        },
+        {
+          "source": "MATERIALKU — Citicon",
+          "price": 9156.63,
+          "listed": "Rp760,000/m³; ≈83 blocks/m³",
+          "date": "2026-11-16",
+          "url": "https://www.materialku.com/produk/bata-ringan-citicon-60x20x10"
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "name": "Meranti boards approx. 4 m × 20 cm",
+      "unit": "board",
+      "step_m": 4,
+      "layer_height_m": 0.2,
+      "description": "Indicative alternatives with DIFFERENT thicknesses (2 cm and 3 cm): not identical specifications. Includes planks only; support posts, coating, nails and labor excluded.",
+      "quotes": [
+        {
+          "source": "UD Mulya Abadi via Bela — meranti 3 cm",
+          "price": 130000,
+          "listed": "4 m × 20 cm × 3 cm board",
+          "date": "2026-11-16",
+          "url": "https://bela.gratisongkir.id/stores/store-65fd180d044f8/papan-kayu-3-x-20-cm-meranti"
+        },
+        {
+          "source": "Toko Kayu 89 — meranti 2 cm",
+          "price": 150000,
+          "listed": "4 m × 20 cm × 2 cm board; from Rp150,000",
+          "date": "2026-11-16",
+          "url": "https://www.tokokayu89.com/"
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "soil20",
+      "name": "Ready-to-use garden soil (20 L bags)",
+      "unit": "20 L bag",
+      "pack_l": 20,
+      "description": "Different marketplace listings for 20 L garden soil / topsoil. Mix and soil quality may vary; confirm volume and media suitability.",
+      "quotes": [
+        {
+          "source": "Shopee — BaeHolan humus/topsoil",
+          "price": 18905,
+          "listed": "20 L product range starts at Rp18,905",
+          "date": "2026-11-16",
+          "url": "https://shopee.co.id/Media-Tanam-Tanah-Humus-Tanah-Gembur-%28top-soil%29-i.804988472.29020864002"
+        },
+        {
+          "source": "Shopee — Tanah Lembang 20 L",
+          "price": 19500,
+          "listed": "20 L listing Rp19,500",
+          "date": "2026-11-16",
+          "url": "https://shopee.co.id/list/Tanah?page=1"
+        },
+        {
+          "source": "Shopee — ready-to-use soil 20 L",
+          "price": 28000,
+          "listed": "20 L listing Rp28,000",
+          "date": "2026-11-16",
+          "url": "https://shopee.co.id/list/Tanah?page=1"
+        }
+      ]
+    }
+  ]
+}

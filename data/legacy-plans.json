@@ -1,0 +1,108 @@
+[
+  {
+    "id": "1cf8af29aba01e7c",
+    "name": "Lettuce Greenhouse Trial",
+    "inputs": {
+      "ghLength": 20,
+      "ghWidth": 5,
+      "hydroWidth": 2.5,
+      "walkwayWidth": 1,
+      "bedLength": 3,
+      "bedWidth": 1.2,
+      "bedDepth": 0.3,
+      "bedGap": 0.5,
+      "edgeMargin": 0.1,
+      "cropSelect": "lettuce",
+      "frameType": "aac",
+      "mediaType": "soil20",
+      "frameCost": 237831.34666666668,
+      "mediaCost": 11067.5,
+      "extraCost": 60000,
+      "budget": 7200000
+    },
+    "beds": [
+      {
+        "x": 3.5,
+        "y": 0,
+        "w": 1.2,
+        "l": 3
+      },
+      {
+        "x": 3.5,
+        "y": 3.5,
+        "w": 1.2,
+        "l": 3
+      },
+      {
+        "x": 3.5,
+        "y": 7,
+        "w": 1.2,
+        "l": 3
+      },
+      {
+        "x": 3.5,
+        "y": 10.5,
+        "w": 1.2,
+        "l": 3
+      },
+      {
+        "x": 3.5,
+        "y": 14,
+        "w": 1.2,
+        "l": 3
+      }
+    ],
+    "createdAt": "2026-11-16T14:57:54+00:00",
+    "updatedAt": "2026-11-16T14:57:54+00:00"
+  },
+  {
+    "id": "b7678745298ddc0c",
+    "name": "Kangkung Raised Bed Trial",
+    "inputs": {
+      "ghLength": 20,
+      "ghWidth": 5,
+      "hydroWidth": 2.5,
+      "walkwayWidth": 1,
+      "bedLength": 2,
+      "bedWidth": 1,
+      "bedDepth": 0.3,
+      "bedGap": 0.5,
+      "edgeMargin": 0.1,
+      "cropSelect": "kangkung",
+      "frameType": "aac",
+      "mediaType": "soil20",
+      "frameCost": 169879.53333333335,
+      "mediaCost": 11067.5,
+      "extraCost": 300000,
+      "budget": 5000000
+    },
+    "beds": [
+      {
+        "x": 3.7,
+        "y": 2.9,
+        "w": 1,
+        "l": 2
+      },
+      {
+        "x": 3.7,
+        "y": 7.1,
+        "w": 1,
+        "l": 2
+      },
+      {
+        "x": 3.7,
+        "y": 11,
+        "w": 1,
+        "l": 2
+      },
+      {
+        "x": 3.7,
+        "y": 15.3,
+        "w": 1,
+        "l": 2
+      }
+    ],
+    "createdAt": "2026-11-16T15:01:58+00:00",
+    "updatedAt": "2026-11-16T15:01:58+00:00"
+  }
+]
