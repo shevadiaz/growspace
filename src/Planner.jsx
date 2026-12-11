@@ -29,6 +29,10 @@ function LayoutSvg({ inputs, beds, selected, onSelect, onMove, onFinish }) {
   const height = 475;
   const tx = (value) => (ghWidth > 0 ? (value / ghWidth) * width : 0);
   const ty = (value) => (ghLength > 0 ? (value / ghLength) * height : 0);
+  const hydroWidth = Math.max(0, Math.min(ghWidth, Number(inputs.hydroWidth) || 0));
+  const hydroRows = hydroWidth > 0 ? Math.min(8, Math.max(1, Math.floor(hydroWidth / 0.45))) : 0;
+  const hydroRowWidth = hydroRows ? Math.min(0.2, hydroWidth / (hydroRows + 1)) : 0;
+  const hydroPlantMarkers = Math.min(18, Math.max(2, Math.floor(ghLength / 1.2)));
 
   function startDrag(event, index) {
     event.preventDefault();
@@ -57,10 +61,25 @@ function LayoutSvg({ inputs, beds, selected, onSelect, onMove, onFinish }) {
       <text x="250" y="24" textAnchor="middle" fontSize="11" fill="#52617c" fontWeight="700">{formatNumber(ghWidth)} m wide</text>
       <text x="24" y="280" textAnchor="middle" fontSize="11" fill="#52617c" fontWeight="700" transform="rotate(-90 24 280)">{formatNumber(ghLength)} m long</text>
       <rect x={x} y={y} width={width} height={height} rx="5" fill="#fff" stroke="#77859b" strokeWidth="2" />
-      <rect x={x} y={y} width={tx(inputs.hydroWidth)} height={height} fill="#dcebf5" />
-      <rect x={x + tx(inputs.hydroWidth)} y={y} width={tx(inputs.walkwayWidth)} height={height} fill="#faeadc" />
-      <rect x={x + tx(inputs.hydroWidth + inputs.walkwayWidth)} y={y} width={Math.max(0, tx(ghWidth - inputs.hydroWidth - inputs.walkwayWidth))} height={height} fill="#f2eefb" />
-      {Array.from({ length: 10 }, (_, index) => <line key={`grid-${index}`} x1={x + tx(inputs.hydroWidth + inputs.walkwayWidth)} y1={y + (height * index) / 10} x2={x + width} y2={y + (height * index) / 10} stroke="#dfd6f1" strokeWidth=".6" />)}
+      <rect x={x} y={y} width={tx(hydroWidth)} height={height} fill="#eaf3f8" />
+      {Array.from({ length: hydroRows }, (_, row) => {
+        const rowX = x + tx((row + 1) * hydroWidth / (hydroRows + 1));
+        const rowY = y + 24;
+        const rowHeight = Math.max(0, height - 48);
+        const markerCount = Math.max(2, Math.floor(hydroPlantMarkers * rowHeight / height));
+        return (
+          <g key={`hydro-row-${row}`} aria-hidden="true">
+            <rect x={rowX - tx(hydroRowWidth) / 2} y={rowY} width={tx(hydroRowWidth)} height={rowHeight} rx="3" fill="#9fc6d7" stroke="#6f9db3" strokeWidth="1" />
+            {Array.from({ length: markerCount }, (_, marker) => (
+              <circle key={`hydro-plant-${marker}`} cx={rowX} cy={rowY + rowHeight * (marker + 0.5) / markerCount} r="2.3" fill="#4f965f" />
+            ))}
+          </g>
+        );
+      })}
+      {hydroWidth > 0 && <text x={x + tx(hydroWidth) / 2} y={y + 15} textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing=".6" fill="#52778b" pointerEvents="none">HYDROPONIC</text>}
+      <rect x={x + tx(hydroWidth)} y={y} width={tx(inputs.walkwayWidth)} height={height} fill="#faeadc" />
+      <rect x={x + tx(hydroWidth + inputs.walkwayWidth)} y={y} width={Math.max(0, tx(ghWidth - hydroWidth - inputs.walkwayWidth))} height={height} fill="#f2eefb" />
+      {Array.from({ length: 10 }, (_, index) => <line key={`grid-${index}`} x1={x + tx(hydroWidth + inputs.walkwayWidth)} y1={y + (height * index) / 10} x2={x + width} y2={y + (height * index) / 10} stroke="#dfd6f1" strokeWidth=".6" />)}
       {beds.map((bed, index) => {
         const active = selected === index;
         const bx = x + tx(bed.x);
@@ -319,6 +338,7 @@ export default function PlannerPage() {
           <div className="input-pair">{[['ghLength', 'Length (m)', 'e.g. 20', 100], ['ghWidth', 'Width (m)', 'e.g. 5', 50]].map(([key, label, placeholder, max]) => <label key={key}>{label}<input type="number" min="0" max={max} step="0.1" placeholder={placeholder} value={inputs[key] || ''} onChange={(event) => updateInput(key, event.target.value)} /></label>)}</div>
           <div className="field-title">SPACE ALLOCATION</div>
           <label>Existing hydroponic width (m)<input type="number" min="0" max="50" step="0.1" placeholder="e.g. 2.5" value={inputs.hydroWidth || ''} onChange={(event) => updateInput('hydroWidth', event.target.value)} /></label>
+          <p className="small text-muted mb-3">Enter its width to show the existing hydroponic channels in the preview.</p>
           <label>Access walkway width (m)<input type="number" min="0" max="50" step="0.1" placeholder="e.g. 1" value={inputs.walkwayWidth || ''} onChange={(event) => updateInput('walkwayWidth', event.target.value)} /></label>
           <p className="small text-muted mb-3">Available bed-strip width = greenhouse width − hydroponic width − walkway width.</p>
           <div className="field-title">PROPOSED RAISED BEDS</div>

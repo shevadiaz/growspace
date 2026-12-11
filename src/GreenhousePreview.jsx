@@ -93,6 +93,35 @@ export default function GreenhousePreview({ inputs, beds }) {
       if (hydro) polygon([[0, 0.002, 0], [hydro, 0.002, 0], [hydro, 0.002, gl], [0, 0.002, gl]], '#d3e9e4');
       if (walk) polygon([[hydro, 0.01, 0], [hydro + walk, 0.01, 0], [hydro + walk, 0.01, gl], [hydro, 0.01, gl]], '#f4dfcb');
       [[0, 0], [gw, 0], [0, gl], [gw, gl]].forEach(([x, z]) => line([[x, 0, z], [x, 2.1, z]], '#a7c0c6', 2));
+      if (hydro > 0) {
+        const rowCount = Math.min(8, Math.max(1, Math.floor(hydro / 0.45)));
+        const channelWidth = Math.min(0.2, hydro / (rowCount + 1));
+        const supportCount = Math.min(10, Math.max(2, Math.floor(gl / 2) + 1));
+        for (let row = 0; row < rowCount; row += 1) {
+          const centerX = hydro * (row + 1) / (rowCount + 1);
+          const leftX = centerX - channelWidth / 2;
+          const rightX = centerX + channelWidth / 2;
+          for (let support = 0; support < supportCount; support += 1) {
+            const z = gl * support / (supportCount - 1);
+            line([[centerX, 0.03, z], [centerX, 0.62, z]], '#7898a4', 2);
+          }
+          polygon([[leftX, 0.62, 0], [rightX, 0.62, 0], [rightX, 0.62, gl], [leftX, 0.62, gl]], '#b6d9e3', '#648fa0');
+          polygon([[rightX, 0.62, 0], [rightX, 0.62, gl], [rightX, 0.5, gl], [rightX, 0.5, 0]], '#7daabb', '#648fa0');
+          const plantCount = Math.min(32, Math.max(2, Math.floor(gl / 0.65)));
+          for (let plant = 0; plant < plantCount; plant += 1) {
+            const z = gl * (plant + 0.5) / plantCount;
+            const point = project(centerX, 0.78, z);
+            context.fillStyle = palette[inputs.cropSelect]?.[plant % palette[inputs.cropSelect].length] || palette.lettuce[plant % palette.lettuce.length];
+            context.beginPath();
+            context.ellipse(point.x, point.y, 3.5, 2.5, 0, 0, Math.PI * 2);
+            context.fill();
+          }
+        }
+        context.fillStyle = '#52778b';
+        context.font = '700 10px system-ui';
+        context.textAlign = 'left';
+        context.fillText('EXISTING HYDROPONICS', 16, 20);
+      }
       const spacing = ({ lettuce: 0.25, kangkung: 0.2, pakcoy: 0.25, spinach: 0.2 })[inputs.cropSelect] || 0.25;
       const margin = Math.max(0, Number(inputs.edgeMargin) || 0);
       const objects = beds.map((bed, index) => ({
