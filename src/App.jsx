@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import catalog from '../data/material-catalog.json';
 import logoUrl from '../assets/growspace-logo.png';
@@ -109,8 +109,51 @@ function SiteLayout({ onLogout, children }) {
 }
 
 function DashboardPage() {
+  const activeTiltCard = useRef(null);
+
+  function clearDashboardTilt() {
+    const card = activeTiltCard.current;
+    if (!card) return;
+    ['--tilt-x', '--tilt-y', '--pointer-x', '--pointer-y'].forEach((property) => {
+      card.style.removeProperty(property);
+    });
+    activeTiltCard.current = null;
+  }
+
+  function updateDashboardTilt(event) {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      clearDashboardTilt();
+      return;
+    }
+
+    const card = event.target instanceof Element
+      ? event.target.closest('.stat-card, .journey-card, .quick-card, .dashboard-saved-banner')
+      : null;
+    if (!card || !event.currentTarget.contains(card)) {
+      clearDashboardTilt();
+      return;
+    }
+
+    if (activeTiltCard.current && activeTiltCard.current !== card) clearDashboardTilt();
+    activeTiltCard.current = card;
+
+    const bounds = card.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+    card.style.setProperty('--tilt-x', `${((0.5 - y) * 7).toFixed(2)}deg`);
+    card.style.setProperty('--tilt-y', `${((x - 0.5) * 7).toFixed(2)}deg`);
+    card.style.setProperty('--pointer-x', `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty('--pointer-y', `${(y * 100).toFixed(1)}%`);
+  }
+
   return (
-    <section className="page active" aria-labelledby="dashboardHeading">
+    <section
+      className="page active"
+      aria-labelledby="dashboardHeading"
+      onPointerMove={updateDashboardTilt}
+      onPointerLeave={clearDashboardTilt}
+      onPointerCancel={clearDashboardTilt}
+    >
       <div className="page-eyebrow">YOUR GREENHOUSE, BETTER PLANNED</div>
       <div className="hero">
         <div className="hero-content">

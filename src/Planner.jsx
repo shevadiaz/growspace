@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { apiRequest } from './api.js';
 import GreenhousePreview from './GreenhousePreview.jsx';
 import { calculatePlan, CROPS, DEFAULT_INPUTS, formatMoney, formatNumber, geometry, isBedValid } from './planner.js';
+import { generatePlanningPdf } from './pdfReport.js';
 import { createWorkbook } from './xlsx.js';
 
 function readDraft() {
@@ -30,9 +31,8 @@ function LayoutSvg({ inputs, beds, selected, onSelect, onMove, onFinish }) {
   const tx = (value) => (ghWidth > 0 ? (value / ghWidth) * width : 0);
   const ty = (value) => (ghLength > 0 ? (value / ghLength) * height : 0);
   const hydroWidth = Math.max(0, Math.min(ghWidth, Number(inputs.hydroWidth) || 0));
-  const hydroRows = hydroWidth > 0 ? Math.min(8, Math.max(1, Math.floor(hydroWidth / 0.45))) : 0;
-  const hydroRowWidth = hydroRows ? Math.min(0.2, hydroWidth / (hydroRows + 1)) : 0;
-  const hydroPlantMarkers = Math.min(18, Math.max(2, Math.floor(ghLength / 1.2)));
+  const walkwayWidth = Math.max(0, Math.min(ghWidth - hydroWidth, Number(inputs.walkwayWidth) || 0));
+  const hydroRows = hydroWidth > 0 ? Math.min(8, Math.max(1, Math.floor(hydroWidth / 0.4))) : 0;
 
   function startDrag(event, index) {
     event.preventDefault();
@@ -64,22 +64,11 @@ function LayoutSvg({ inputs, beds, selected, onSelect, onMove, onFinish }) {
       <rect x={x} y={y} width={tx(hydroWidth)} height={height} fill="#eaf3f8" />
       {Array.from({ length: hydroRows }, (_, row) => {
         const rowX = x + tx((row + 1) * hydroWidth / (hydroRows + 1));
-        const rowY = y + 24;
-        const rowHeight = Math.max(0, height - 48);
-        const markerCount = Math.max(2, Math.floor(hydroPlantMarkers * rowHeight / height));
-        return (
-          <g key={`hydro-row-${row}`} aria-hidden="true">
-            <rect x={rowX - tx(hydroRowWidth) / 2} y={rowY} width={tx(hydroRowWidth)} height={rowHeight} rx="3" fill="#9fc6d7" stroke="#6f9db3" strokeWidth="1" />
-            {Array.from({ length: markerCount }, (_, marker) => (
-              <circle key={`hydro-plant-${marker}`} cx={rowX} cy={rowY + rowHeight * (marker + 0.5) / markerCount} r="2.3" fill="#4f965f" />
-            ))}
-          </g>
-        );
+        return <line key={`hydro-row-${row}`} x1={rowX} y1={y + 12} x2={rowX} y2={y + height - 12} stroke="#9fc6d7" strokeWidth="4" strokeLinecap="round" aria-hidden="true" />;
       })}
-      {hydroWidth > 0 && <text x={x + tx(hydroWidth) / 2} y={y + 15} textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing=".6" fill="#52778b" pointerEvents="none">HYDROPONIC</text>}
-      <rect x={x + tx(hydroWidth)} y={y} width={tx(inputs.walkwayWidth)} height={height} fill="#faeadc" />
-      <rect x={x + tx(hydroWidth + inputs.walkwayWidth)} y={y} width={Math.max(0, tx(ghWidth - hydroWidth - inputs.walkwayWidth))} height={height} fill="#f2eefb" />
-      {Array.from({ length: 10 }, (_, index) => <line key={`grid-${index}`} x1={x + tx(hydroWidth + inputs.walkwayWidth)} y1={y + (height * index) / 10} x2={x + width} y2={y + (height * index) / 10} stroke="#dfd6f1" strokeWidth=".6" />)}
+      <rect x={x + tx(hydroWidth)} y={y} width={tx(walkwayWidth)} height={height} fill="#faeadc" />
+      <rect x={x + tx(hydroWidth + walkwayWidth)} y={y} width={Math.max(0, tx(ghWidth - hydroWidth - walkwayWidth))} height={height} fill="#f2eefb" />
+      {Array.from({ length: 10 }, (_, index) => <line key={`grid-${index}`} x1={x + tx(hydroWidth + walkwayWidth)} y1={y + (height * index) / 10} x2={x + width} y2={y + (height * index) / 10} stroke="#dfd6f1" strokeWidth=".6" />)}
       {beds.map((bed, index) => {
         const active = selected === index;
         const bx = x + tx(bed.x);
@@ -89,6 +78,8 @@ function LayoutSvg({ inputs, beds, selected, onSelect, onMove, onFinish }) {
         return <g key={`bed-${index}`} data-bed={index} role="button" aria-label={`Raised bed ${index + 1}`} tabIndex={0} style={{ cursor: 'grab', touchAction: 'none' }} onPointerDown={(event) => startDrag(event, index)} onClick={() => onSelect(index)}><rect x={bx} y={by} width={bw} height={bh} rx="4" fill={active ? '#df9b86' : '#bdb2e0'} stroke={active ? '#b4533e' : '#897cb5'} strokeWidth={active ? 3 : 1.5} />{bw > 24 && bh > 27 && <text x={bx + bw / 2} y={by + bh / 2 + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill={active ? '#552c25' : '#3d3765'} pointerEvents="none">B{index + 1}</text>}</g>;
       })}
       <rect x={x} y={y} width={width} height={height} rx="5" fill="none" stroke="#77859b" strokeWidth="2" pointerEvents="none" />
+      {hydroWidth > 0.1 && <text x={x + tx(hydroWidth / 2)} y={y + height + 21} textAnchor="middle" fontSize="11" fill="#52617c" fontWeight="700">HYDRO</text>}
+      {walkwayWidth > 0.1 && <text x={x + tx(hydroWidth + walkwayWidth / 2)} y={y + height + 21} textAnchor="middle" fontSize="11" fill="#52617c" fontWeight="700">PATH</text>}
       {geometry(inputs).width > 0.35 && <text x={x + tx(geometry(inputs).x0 + geometry(inputs).width / 2)} y={y + height + 21} textAnchor="middle" fontSize="11" fill="#52617c" fontWeight="700">BEDS</text>}
     </svg>
   );
@@ -257,31 +248,8 @@ export default function PlannerPage() {
   async function exportPdf() {
     if (error) return toastMessage(error, true);
     try {
-      const [{ jsPDF }, { default: autoTable }] = await Promise.all([
-        import('jspdf'),
-        import('jspdf-autotable'),
-      ]);
       const data = exportData();
-      const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-      pdf.setFillColor(31, 45, 70);
-      pdf.rect(0, 0, 210, 47, 'F');
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(23);
-      pdf.text('GrowSpace', 15, 20);
-      pdf.setFontSize(10);
-      pdf.text('GREENHOUSE PLANNING REPORT', 15, 30);
-      pdf.setFontSize(9);
-      pdf.text(`${data.name} | ${data.date}`, 15, 38);
-      pdf.setTextColor(35, 49, 73);
-      pdf.setFontSize(14);
-      pdf.text('Planning inputs and estimates', 15, 61);
-      autoTable(pdf, { startY: 68, head: [['Measure', 'Estimate']], body: reportRows(data.inputs, data.result), headStyles: { fillColor: [45, 60, 88] }, styles: { fontSize: 9 } });
-      const scheduleStart = pdf.lastAutoTable.finalY + 12;
-      pdf.setFontSize(13);
-      pdf.text('Bed-by-bed schedule', 15, scheduleStart);
-      autoTable(pdf, { startY: scheduleStart + 6, head: [['Bed', 'X (m)', 'Y (m)', 'L (m)', 'W (m)', 'Media (L)', 'Plants']], body: data.result.bedRows.map((bed) => [bed.no, formatNumber(bed.x, 2), formatNumber(bed.y, 2), formatNumber(bed.l, 2), formatNumber(bed.w, 2), formatNumber(bed.volume, 0), bed.capacity]), headStyles: { fillColor: [45, 60, 88] }, styles: { fontSize: 8 } });
-      pdf.save(`GrowSpace-${safeFilename(data.name)}.pdf`);
+      await generatePlanningPdf(data);
       toastMessage('Your PDF report has been generated.');
     } catch (requestError) {
       toastMessage(`PDF export failed: ${requestError.message}`, true);
